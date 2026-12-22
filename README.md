@@ -1,2 +1,173 @@
-# Maha-Creative-Photography-Website-
-Maha Creative Photography is a modern, responsive photography portfolio website showcasing beautiful memories, wedding shoots, pre-wedding sessions, birthdays, baby showers, and professional photography services with an elegant design and user-friendly interface.
+# Maha Creative Photography — Frontend Web Application
+
+## Project Overview
+The frontend for **Maha Creative Photography** is a Single Page Application (SPA) built with React.js, Vite, React Router v6, Axios, and Bootstrap. It delivers a fast, responsive user experience for photography clients to browse galleries, explore pricing packages, book photo sessions, review booking statuses, and manage their profiles. It also includes an administrative dashboard with role-protected route guards for managing packages, galleries, bookings, user accounts, and customer inquiries.
+
+---
+
+## Features
+
+### Client Features
+* **Signup & Login**: Client registration and login with JWT session persistence in `localStorage`.
+* **Forgot Password & Reset Password**: Multi-step password recovery flow with email token verification.
+* **Gallery**: Categorized showcase of dynamic portfolio images loaded from MongoDB Atlas.
+* **Services**: Overview of available photography services (Wedding, Birthday, Baby, Pre-Wedding, Model, Event).
+* **Packages & Package Details**: Real-time photography packages loaded directly from the database with detailed feature breakdowns and booking integration.
+* **Booking System**: Event booking form with package pre-selection and automatic booking status assignment.
+* **My Bookings**: Private dashboard for authenticated clients showing current booking statuses (`PENDING`, `CONFIRMED`, `CANCELLED`).
+* **Profile**: Client profile display with name, email, and phone number.
+* **Contact**: Interactive customer enquiry form sending messages directly to the admin message center.
+
+### Admin Features
+* **Admin Login**: Dedicated administrative authentication route with role verification (`admin`).
+* **Admin Dashboard**: Visual metric cards displaying counts of active packages, gallery photos, total bookings, and status tallies.
+* **User Management**: View all registered client accounts with creation dates and contact information.
+* **Booking Management**: Comprehensive table of client bookings with inline status update actions (`Confirm`, `Cancel`) triggering real-time client email notifications.
+* **Gallery Management**: Upload new portfolio photos (auto-converted to WebP on backend), update captions, and delete outdated entries.
+* **Package Management**: Add, modify, or delete photography packages with pricing, category tags, delivery estimates, and bulleted highlights.
+* **Message Management**: Inspect incoming customer messages and inquiries.
+
+---
+
+## Technology Stack
+
+* **Core**: React.js (v18+)
+* **Build Tool**: Vite
+* **Routing**: React Router DOM (v6+)
+* **HTTP Client**: Axios with centralized interceptors and instance configuration
+* **Styling**: Bootstrap 5, Bootstrap Icons, and Vanilla CSS
+* **Deployment Platform**: Vercel
+
+---
+
+## Authentication
+
+* **JWT Authentication**: Upon successful login, the backend issues a signed JWT stored securely in `localStorage`.
+* **Password Security**: Passwords are validated for length and matching on the client before being securely transmitted.
+* **Role-Based Access Control (RBAC)**:
+  * `ClientProtectedRoute`: Ensures only authenticated clients can access `/profile` and `/my-bookings`. If an admin attempts access, they are redirected to `/admin/dashboard`.
+  * `AdminProtectedRoute`: Restricts `/admin/*` routes to verified administrators with `role === "admin"`. Unauthorized users are redirected to `/admin/login`.
+* **Centralized Axios Interceptor**: Automatically attaches `Bearer <token>` to all authenticated requests and catches 401 Unauthorized responses.
+
+---
+
+## Project Architecture
+
+```
+React Frontend
+      ↓
+Centralized Axios Instance (src/services/api.js)
+      ↓ (HTTP / REST + Bearer JWT)
+Express API Server
+      ↓
+Controllers & Middleware
+      ↓
+Mongoose Models
+      ↓
+MongoDB Atlas
+```
+
+---
+
+## Booking Flow
+
+```
+Client selects package
+      ↓
+Navigates to Booking form (/booking?packageId=...)
+      ↓
+Submits booking request
+      ↓
+Axios POST /api/bookings
+      ↓
+MongoDB stores booking (Status: "PENDING")
+      ↓
+Backend dispatches "Pending Confirmation" email to client
+      ↓
+Admin reviews booking in Admin Dashboard (/admin/bookings)
+      ↓
+Admin updates status to "CONFIRMED" or "CANCELLED"
+      ↓
+Backend dispatches status notification email
+      ↓
+Client views updated status in "My Bookings" (/my-bookings)
+```
+
+---
+
+## Admin → Client Data Flow
+
+```
+Admin updates package or gallery in Admin Dashboard
+      ↓
+Axios PUT / POST / DELETE to Backend API
+      ↓
+MongoDB Atlas updated (Single Source of Truth)
+      ↓
+Client visits /packages or /gallery
+      ↓
+Frontend fetches latest data from /api/packages or /api/gallery
+      ↓
+UI renders updated content dynamically without stale hardcoded values
+```
+
+---
+
+## Environment Variables
+
+Refer to `.env.example` for variable configuration:
+
+```env
+# Backend API URL (without trailing slash)
+# Local Development:
+VITE_API_URL=http://localhost:5000
+
+# Production (e.g., Render backend):
+# VITE_API_URL=https://maha-creative-photography-backend.onrender.com
+```
+
+---
+
+## Installation & Running Locally
+
+```bash
+# Navigate to frontend directory
+cd frontend
+
+# Install dependencies
+npm install
+
+# Start development server
+npm run dev
+
+# Build for production
+npm run build
+
+# Preview production build
+npm run preview
+```
+
+Frontend development server will run on `http://localhost:5173`.
+
+---
+
+## Deployment (Vercel)
+
+1. Connect the GitHub repository to **Vercel**.
+2. Set Framework Preset: **Vite**.
+3. Set Root Directory: `frontend` (or deploy directly from the frontend repository).
+4. Configure Environment Variable in Vercel project settings:
+   * `VITE_API_URL`: Your deployed backend URL (e.g. `https://maha-creative-photography-backend.onrender.com`).
+5. Ensure `vercel.json` rewrite rule is active to prevent 404s on browser refresh:
+   ```json
+   {
+     "rewrites": [
+       { "source": "/(.*)", "destination": "/index.html" }
+     ]
+   }
+   ```
+
+---
+
+## GitHub Repository
+* **Frontend Repository**: `https://github.com/madheshwarant-fullstack-dev/maha-creative-photography-website.git`
